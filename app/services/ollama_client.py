@@ -109,6 +109,12 @@ class OllamaClient:
             timeout=httpx.Timeout(timeout, connect=10.0),
         )
 
+    def _timeout_message(self) -> str:
+        return (
+            f"The model timed out after {self.timeout} s. Raise ollama.timeout in config/config.yml "
+            "(docker/config.yml for Docker) and restart the backend."
+        )
+
     async def check_health(self) -> bool:
         try:
             r = await self._http.get("/api/tags")
@@ -136,6 +142,9 @@ class OllamaClient:
             r = await self._http.post("/api/generate", json=payload)
             r.raise_for_status()
             return r.json().get("response", "")
+        except httpx.ReadTimeout as e:
+            logger.error("Ollama generate timed out: %s", e)
+            return self._timeout_message()
         except Exception as e:
             logger.error("Ollama generate failed: %s", e)
             return ""
@@ -157,6 +166,7 @@ class OllamaClient:
         if options:
             payload["options"] = options
         stopper: asyncio.Task | None = None
+        sent = False
         try:
             async with self._http.stream(
                 "POST", "/api/generate", json=payload
@@ -176,12 +186,17 @@ class OllamaClient:
                         chunk = json.loads(line)
                         token = chunk.get("response", "")
                         if token:
+                            sent = True
                             yield token
                         if chunk.get("done"):
                             return
                 finally:
                     if stopper is not None and not stopper.done():
                         stopper.cancel()
+        except httpx.ReadTimeout as e:
+            if stop is None or not stop.is_set():
+                logger.error("Ollama stream timed out: %s", e)
+                yield ("\n\n" if sent else "") + self._timeout_message()
         except Exception as e:
             if stop is None or not stop.is_set():
                 logger.error("Ollama stream failed: %s", e)
