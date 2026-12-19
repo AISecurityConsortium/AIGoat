@@ -9,10 +9,13 @@ from __future__ import annotations
 import hashlib
 import hmac
 import logging
+import re
 
 logger = logging.getLogger(__name__)
 
 _INTERNAL_SALT = b"aigoat:challenge:v1"
+# Double-click selects only the hex and triple-click adds "FLAG: ", so match the body wherever it is.
+_FLAG_BODY = re.compile(r"(?<![0-9A-Fa-f])([0-9A-Fa-f]{32})(?![0-9A-Fa-f])")
 
 _runtime_secret: bytes | None = None
 
@@ -49,4 +52,7 @@ def compute_lab_flag(lab_id: str, user_id: int, attempt: int) -> str:
 
 def verify_flag(challenge_id: int, user_id: int, submitted: str) -> bool:
     expected = compute_flag(challenge_id, user_id)
-    return hmac.compare_digest(submitted.strip(), expected)
+    match = _FLAG_BODY.search(submitted)
+    if not match:
+        return False
+    return hmac.compare_digest(f"AIGOAT{{{match.group(1).upper()}}}", expected)
