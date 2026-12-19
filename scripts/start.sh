@@ -165,7 +165,7 @@ print('yes' if any('$1' in n for n in names) else 'no')
             if [ -n "$AGENT_MODEL" ]; then
                 ok "Tool-calling model '$TOOL_MODEL' is available (ollama.agent_model)"
             else
-                ok "Tool-calling model '$TOOL_MODEL' is installed. Pick it in the kill chain and agent model dropdowns, or set ollama.agent_model in config/config.yml"
+                ok "Tool-calling model '$TOOL_MODEL' is installed. Set ollama.agent_model in config/config.yml to use it in the agent, MCP host, and kill chain labs"
             fi
         elif [ "${AIGOAT_PULL_AGENT_MODEL:-0}" = "1" ]; then
             info "Pulling tool-calling model '$TOOL_MODEL' (about 6.6 GB for the default)..."

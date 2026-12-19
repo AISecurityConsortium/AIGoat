@@ -79,7 +79,7 @@ async def get_examples(user: Admin) -> dict[str, Any]:
 async def get_models(user: Admin) -> dict[str, Any]:
     """Installed Ollama models. The lab works with whichever the learner picks, or the configured default."""
     settings = get_settings()
-    default = settings.ollama.model
+    default = settings.ollama.agent_model or settings.ollama.model
     names: list[str] = []
     try:
         async with httpx.AsyncClient(timeout=3.0) as client:

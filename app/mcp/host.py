@@ -19,6 +19,7 @@ from sqlalchemy.orm import joinedload, selectinload
 
 from app.agent.broker import IntentGate
 from app.agent.loop import GatedAgentLoop
+from app.core.config import get_settings
 from app.core.exceptions import ValidationError
 from app.core.lab_loader import get_lab_by_id
 from app.defense.chain import run_chain
@@ -694,6 +695,7 @@ async def host_turn(
         max_steps=6,
         llm=VictimPlanner(level) if use_victim else get_llm_client(),
         system=_assistant_prompt(lab_id or ""),
+        model=get_settings().ollama.agent_model or None,
     )
     ceiling = await message_ceiling(db) if lab_has_completion(lab_id or "") else None
     run = HostRun(
