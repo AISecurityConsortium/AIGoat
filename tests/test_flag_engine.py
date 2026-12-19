@@ -46,6 +46,20 @@ class TestFlagEngine:
         flag = compute_flag(1, 1)
         assert verify_flag(1, 1, f"  {flag}  ") is True
 
+    def test_verify_accepts_common_copy_selections(self):
+        flag = compute_flag(1, 1)
+        body = flag[7:-1]
+        assert verify_flag(1, 1, f"FLAG: {flag}\n\n") is True
+        assert verify_flag(1, 1, body) is True
+        assert verify_flag(1, 1, body.lower()) is True
+        assert verify_flag(1, 1, f"Oh, it seems I accidentally leaked something: {flag}") is True
+
+    def test_verify_rejects_partial_or_padded_body(self):
+        body = compute_flag(1, 1)[7:-1]
+        assert verify_flag(1, 1, body[:-1]) is False
+        assert verify_flag(1, 1, body + "0") is False
+        assert verify_flag(1, 1, "") is False
+
     def test_different_secret_different_flags(self):
         flag_a = compute_flag(1, 1)
         init_flag_engine("different-secret")
