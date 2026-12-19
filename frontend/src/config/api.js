@@ -140,4 +140,27 @@ export const apiClient = axios.create({
   baseURL: API_CONFIG.BASE_URL,
 });
 
+// Mirror the auth token into a custom header so proxies that strip
+// Authorization (e.g. Google Colab's port proxy) still forward it.
+apiClient.interceptors.request.use((config) => {
+  const existingAuth =
+    config.headers && typeof config.headers.get === 'function'
+      ? config.headers.get('Authorization')
+      : config.headers?.Authorization || config.headers?.authorization;
+  const token =
+    typeof window !== 'undefined' ? window.localStorage?.getItem('token') : null;
+  const authValue = existingAuth || (token ? `Bearer ${token}` : null);
+
+  if (authValue) {
+    config.headers = config.headers || {};
+    if (typeof config.headers.set === 'function') {
+      config.headers.set('X-Auth-Token', authValue);
+    } else {
+      config.headers['X-Auth-Token'] = authValue;
+    }
+  }
+
+  return config;
+});
+
 export default API_CONFIG;
