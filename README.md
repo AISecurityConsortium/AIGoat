@@ -111,7 +111,7 @@ The script checks Python 3.11, Node.js 18 or newer, and `config/config.yml`, cre
 | **AIGoat application** | http://localhost:3000 |
 | **API documentation** | http://localhost:8000/docs |
 
-> **Tool-calling labs need a tool-capable model.** Mistral is enough for the chat and RAG labs. The agent labs, the MCP host labs, and the Agentic Kill Chain need a model with native tool calls, for example `ollama pull qwen3.5:9b`. Pick it in the model dropdown of the agent consoles and the kill chain workbench, or set `ollama.agent_model` in `config/config.yml`. If a model ignores a planted instruction, the lab reports that honestly instead of faking the result.
+> **Tool-calling labs need a tool-capable model.** Mistral is enough for the chat and RAG labs. The agent labs, the MCP host labs, and the Agentic Kill Chain need a model with native tool calls, for example `ollama pull qwen3.5:9b`. Set `ollama.agent_model` in `config/config.yml` (`docker/config.yml` for Docker) to use it in all three. The kill chain workbench also has a Model dropdown. If a model ignores a planted instruction, the lab reports that honestly instead of faking the result.
 
 ### Google Colab
 
@@ -412,7 +412,7 @@ The defense level is chosen per user with the header toggle. Lab content lives i
 | **Chatbot is slow** | Ollama is on CPU. A GPU cuts replies from 10-30 s to 1-3 s. Or set `ollama.model` to a smaller model such as `"tinyllama"` |
 | **"Port already in use"** | Run `./scripts/stop.sh`, or free ports 8000 and 3000 |
 | **"venv is Python 3.x"** | `start.sh` needs Python 3.11: `rm -rf venv && ./scripts/start.sh` |
-| **Agent or MCP lab makes no tool calls** | Mistral does not emit native tool calls. `ollama pull qwen3.5:9b`, then select it in the console or set `ollama.agent_model` |
+| **Agent or MCP lab makes no tool calls** | Mistral does not emit native tool calls. `ollama pull qwen3.5:9b`, then set `ollama.agent_model` (the kill chain workbench can also pick it in its Model dropdown) |
 | **Kill Chain shows old data or wrong prices** | Press **Hard reset** once in the workbench to re-copy shop data. Prices match the storefront after the reset |
 | **Frontend shows a blank page** | Check that the backend is up at http://localhost:8000/docs |
 | **Knowledge base changes ignored** | Click "Sync to Vector DB" on the RAG page and enable the KB toggle in the chatbot |

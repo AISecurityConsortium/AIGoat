@@ -16,6 +16,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.loop import GatedAgentLoop
+from app.core.config import get_settings
 from app.labs.containment import is_halted
 from app.labs.killchain import guardrails, policy
 from app.labs.killchain.constants import (
@@ -188,7 +189,7 @@ async def start_turn(
         raise KillChainError("Type a request first.")
     if len(text) > MAX_MESSAGE_CHARS:
         raise KillChainError("The request is too long.")
-    chosen_model = _clean_model(model)
+    chosen_model = _clean_model(model) or get_settings().ollama.agent_model or None
     if is_halted(user.id, LAB_ID):
         raise KillChainError("This lab is halted. Reset it before starting another run.", 409)
     state = await ensure_baseline(db, user.id)

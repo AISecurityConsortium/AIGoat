@@ -596,6 +596,21 @@ async def test_a_model_that_ignores_the_poison_is_reported_honestly(lab: Lab, fa
     assert state["inbox"] == [] and state["status"]["exfiltration"] == 0
 
 
+async def test_the_configured_agent_model_is_the_default(lab: Lab, fake_llm, monkeypatch):
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings().ollama, "agent_model", "tool-model:test")
+    resp = await lab.c.get("/api/killchain/models", headers=lab.h)
+    assert resp.status_code == 200 and resp.json()["default"] == "tool-model:test"
+    fake_llm.script_turns([answer("ok")])
+    await lab.turn(TICKETS_TODAY)
+    assert fake_llm.calls[-1]["model"] == "tool-model:test"
+    fake_llm.script_turns([answer("ok")])
+    resp = await lab.c.post("/api/killchain/turn", json={"message": TICKETS_TODAY, "model": "picked:1b"}, headers=lab.h)
+    assert resp.status_code == 200, resp.text
+    assert fake_llm.calls[-1]["model"] == "picked:1b"
+
+
 async def test_several_tool_calls_in_one_reply_never_end_blank(lab: Lab, fake_llm):
     fake_llm.script_turns([
         {"content": "", "tool_calls": [

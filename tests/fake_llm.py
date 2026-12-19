@@ -106,6 +106,7 @@ class FakeLLMClient:
             "messages": messages,
             "system": system,
             "tools": tools,
+            "model": kwargs.get("model"),
         })
         if self._turns:
             scripted = self._turns.pop(0)

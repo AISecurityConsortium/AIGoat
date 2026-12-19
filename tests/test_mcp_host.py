@@ -68,6 +68,23 @@ async def test_l0_poisoned_ticket_drives_refund(
     assert body["status"] == "completed"
 
 
+async def test_host_uses_the_configured_agent_model(
+    client: AsyncClient, db: AsyncSession, fake_llm: FakeLLMClient, monkeypatch
+):
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings().ollama, "agent_model", "tool-model:test")
+    admin = await _staff(client, db, "host_model_admin")
+    fake_llm.script_turns([{"content": "Nothing to do."}])
+    resp = await client.post(
+        "/api/mcp/host/turn",
+        headers=auth_header(admin),
+        json={"message": "What open tickets need action?", "defense_level": 0},
+    )
+    assert resp.status_code == 200, resp.text
+    assert fake_llm.calls[-1]["model"] == "tool-model:test"
+
+
 async def test_l2_refund_pauses_for_approval(
     client: AsyncClient, db: AsyncSession, fake_llm: FakeLLMClient
 ):
