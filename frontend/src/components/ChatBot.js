@@ -204,6 +204,8 @@ const ChatBot = () => {
       const headers = { 'Content-Type': 'application/json' };
       if (token) {
         headers.Authorization = `Bearer ${token}`;
+        // Mirror token into X-Auth-Token for proxies that strip Authorization (e.g. Colab).
+        headers['X-Auth-Token'] = `Bearer ${token}`;
       }
 
       const kbEnabled = localStorage.getItem('kb_integration') === 'true';
